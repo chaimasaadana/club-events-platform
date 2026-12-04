@@ -1,0 +1,119 @@
+### ============================================================
+### Scenario de demo (IntelliJ HTTP Client). Tout passe par la gateway :8888
+### Ordre conseille : lancer les requetes de haut en bas.
+### ============================================================
+
+### 1. Login ADMIN
+POST http://localhost:8888/auth-service/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "admin123" }
+
+> {% client.global.set("adminToken", response.body.token); %}
+
+### 2. Login CLUB_MANAGER (id 2)
+POST http://localhost:8888/auth-service/auth/login
+Content-Type: application/json
+
+{ "username": "manager1", "password": "manager123" }
+
+> {% client.global.set("managerToken", response.body.token); %}
+
+### 3. Login STUDENT (id 3)
+POST http://localhost:8888/auth-service/auth/login
+Content-Type: application/json
+
+{ "username": "student1", "password": "student123" }
+
+> {% client.global.set("studentToken", response.body.token); %}
+
+### 4. Sans token -> 401
+GET http://localhost:8888/club-service/clubs
+
+### 5. Liste des clubs approuves
+GET http://localhost:8888/club-service/clubs
+Authorization: Bearer {{studentToken}}
+
+### 6. Le manager propose un nouveau club (id 2, en attente)
+POST http://localhost:8888/club-service/clubs
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{ "name": "Club IA", "description": "Intelligence artificielle et data" }
+
+### 7. Un etudiant ne peut pas creer de club -> 403
+POST http://localhost:8888/club-service/clubs
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{ "name": "Club pirate", "description": "..." }
+
+### 8. L'admin voit les clubs en attente
+GET http://localhost:8888/club-service/clubs/pending
+Authorization: Bearer {{adminToken}}
+
+### 9. L'admin approuve le club 2
+PUT http://localhost:8888/club-service/clubs/2/approve
+Authorization: Bearer {{adminToken}}
+
+### 10. L'etudiant rejoint le club 1
+POST http://localhost:8888/club-service/clubs/1/join
+Authorization: Bearer {{studentToken}}
+
+### 11. Le manager cree un evenement dans son club (publie "event-created" sur Kafka)
+POST http://localhost:8888/event-service/events
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "title": "Hackathon IA",
+  "description": "24h pour construire un projet",
+  "location": "Amphi B",
+  "date": "2026-12-20T09:00:00",
+  "capacity": 2,
+  "clubId": 2
+}
+
+### 12. Liste des evenements
+GET http://localhost:8888/event-service/events
+Authorization: Bearer {{studentToken}}
+
+### 13. L'etudiant s'inscrit a l'evenement 2 (publie "registration-created")
+POST http://localhost:8888/registration-service/registrations
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{ "eventId": 2 }
+
+### 14. Deuxieme inscription identique -> 409
+POST http://localhost:8888/registration-service/registrations
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{ "eventId": 2 }
+
+### 15. Mes inscriptions
+GET http://localhost:8888/registration-service/registrations/me
+Authorization: Bearer {{studentToken}}
+
+### 16. Notifications de l'etudiant (confirmation + nouvel evenement)
+GET http://localhost:8888/notification-service/notifications
+Authorization: Bearer {{studentToken}}
+
+### 17. Notifications du manager (nouvelle inscription)
+GET http://localhost:8888/notification-service/notifications
+Authorization: Bearer {{managerToken}}
+
+### 18. Fil d'actualite reactif (WebFlux)
+GET http://localhost:8888/feed-service/feed/events
+Authorization: Bearer {{studentToken}}
+
+### 19. Annuler l'inscription 1 (publie "registration-cancelled")
+DELETE http://localhost:8888/registration-service/registrations/1
+Authorization: Bearer {{studentToken}}
+
+### 20. Inscription publique d'un nouvel etudiant
+POST http://localhost:8888/auth-service/auth/register
+Content-Type: application/json
+
+{ "username": "etudiant2", "password": "pass1234", "email": "etudiant2@mail.tn" }

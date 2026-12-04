@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>tn.tp.dev</groupId>
+    <artifactId>club-events-platform</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <!-- POM agregateur : permet de tout compiler avec "mvn clean install" a la racine.
+         L'ordre compte : event-service doit etre construit AVANT registration-service
+         (les stubs du contrat sont generes par event-service). -->
+    <modules>
+        <module>discovery-server</module>
+        <module>api-gateway</module>
+        <module>auth-service</module>
+        <module>club-service</module>
+        <module>event-service</module>
+        <module>registration-service</module>
+        <module>notification-service</module>
+        <module>feed-service</module>
+    </modules>
+</project>
