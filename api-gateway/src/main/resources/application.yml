@@ -1,0 +1,21 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+# Meme secret que dans auth-service (a changer pour un vrai deploiement)
+jwt:
+  secret: 2Mn4PmIbf4KjiZknglXZKJIoP73+SzH5uy4HjAhlI6c=
